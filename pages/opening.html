@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Tora Aider — opening the job</title>
+    <!--
+      The first page of a job's tab (the user, 2026-11-10: "lock the job
+      site's page from the moment it opens"): the lock is on screen before
+      anything else. Auto-bid then sends the tab to the job's page, which
+      locks itself as it starts. No script: nothing here to touch.
+    -->
+    <style>
+      html,
+      body {
+        margin: 0;
+        height: 100%;
+        cursor: not-allowed;
+        user-select: none;
+        background: rgba(37, 99, 235, 0.04);
+        box-shadow: inset 0 0 0 3px #2563eb;
+        font:
+          14px/1.4 -apple-system,
+          BlinkMacSystemFont,
+          "Segoe UI",
+          Roboto,
+          sans-serif;
+      }
+      .banner {
+        position: fixed;
+        top: 10px;
+        left: 50%;
+        transform: translateX(-50%);
+        max-width: min(640px, calc(100vw - 32px));
+        padding: 10px 16px;
+        border-radius: 10px;
+        background: #1e3a8a;
+        color: #fff;
+        font-weight: 600;
+        text-align: center;
+        box-shadow: 0 6px 24px rgba(0, 0, 0, 0.35);
+      }
+      .small {
+        display: block;
+        font-weight: 400;
+        font-size: 12.5px;
+        opacity: 0.9;
+        margin-top: 2px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="banner">
+      Tora Aider's job tab — locked while auto-bid fills the application.
+      <span class="small">Opening the job's page…</span>
+    </div>
+  </body>
+</html>

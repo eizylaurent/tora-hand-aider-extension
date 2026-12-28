@@ -1,0 +1,109 @@
+{
+  "manifest_version": 3,
+  "name": "Tora Hand Aider",
+  "version": "0.52.5",
+  "description": "Tora Hand in the browser: an auto-bidder run from the Tora Hand app over Supabase (auto-bids writing the resumes through ChatGPT's API, scans Jobright), or the manual bidder: jobs opened from the app, filled in or helped with.",
+  "minimum_chrome_version": "116",
+  "permissions": [
+    "activeTab",
+    "alarms",
+    "cookies",
+    "debugger",
+    "declarativeNetRequestWithHostAccess",
+    "downloads",
+    "proxy",
+    "scripting",
+    "sidePanel",
+    "storage",
+    "tabs",
+    "unlimitedStorage",
+    "webRequest",
+    "webRequestAuthProvider"
+  ],
+  "host_permissions": ["https://jobright.ai/*", "http://*/*", "https://*/*"],
+  "background": {
+    "service_worker": "src/background/service-worker.js",
+    "type": "module"
+  },
+  "side_panel": {
+    "default_path": "pages/setup.html"
+  },
+  "action": {
+    "default_title": "Tora Hand Aider",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "32": "icons/icon32.png",
+      "128": "icons/icon128.png"
+    }
+  },
+  "icons": {
+    "16": "icons/icon16.png",
+    "32": "icons/icon32.png",
+    "128": "icons/icon128.png"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "*://*.google.com/recaptcha/api2/*",
+        "*://*.google.com/recaptcha/enterprise/*",
+        "*://*.recaptcha.net/recaptcha/api2/*",
+        "*://*.recaptcha.net/recaptcha/enterprise/*"
+      ],
+      "js": ["captcha/utils.js", "captcha/ort.min.js", "captcha/recaptcha.js"],
+      "run_at": "document_end",
+      "all_frames": true
+    },
+    {
+      "matches": [
+        "*://challenges.cloudflare.com/cdn-cgi/challenge-platform/*",
+        "*://challenges.fed.cloudflare.com/cdn-cgi/challenge-platform/*"
+      ],
+      "js": ["captcha/turnstile-patch.js"],
+      "run_at": "document_start",
+      "all_frames": true,
+      "world": "MAIN"
+    },
+    {
+      "matches": [
+        "*://challenges.cloudflare.com/cdn-cgi/challenge-platform/*",
+        "*://challenges.fed.cloudflare.com/cdn-cgi/challenge-platform/*"
+      ],
+      "js": ["captcha/turnstile.js"],
+      "run_at": "document_end",
+      "all_frames": true
+    },
+    {
+      "matches": ["<all_urls>"],
+      "js": ["captcha/utils.js", "captcha/recaptcha-visibility.js"],
+      "run_at": "document_end",
+      "all_frames": true
+    },
+    {
+      "matches": [
+        "*://workforcenow.adp.com/*",
+        "*://workforcenow.cloud.adp.com/*",
+        "*://*.ultipro.com/*",
+        "*://*.rec.pro.ukg.net/*"
+      ],
+      "js": ["content/hidden-frames.js"],
+      "run_at": "document_start",
+      "all_frames": true,
+      "world": "MAIN"
+    }
+  ],
+  "declarative_net_request": {
+    "rule_resources": [
+      {
+        "id": "captcha_rules",
+        "enabled": true,
+        "path": "captcha/rules.json"
+      }
+    ]
+  },
+  "web_accessible_resources": [
+    {
+      "resources": ["captcha/dist/*", "captcha/models/*"],
+      "matches": ["<all_urls>"]
+    }
+  ]
+}
