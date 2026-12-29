@@ -255,6 +255,15 @@ const overflowBoxes = (box, maxSize) => {
     }
   }
 
+  /**
+   * The captcha solver switched off in this tab (a manual bid's panel; the
+   * user, 2026-12-28). Unanswered: off till the next look, a second later.
+   */
+  async function isOff() {
+    const off = await KVStorage.get({ key: "captcha_off", tab_specific: true }).catch(() => null);
+    return off?.value !== false;
+  }
+
   // --- widget frame: click the checkbox to open the image challenge ---
 
   async function onWidgetFrame() {
@@ -265,14 +274,14 @@ const overflowBoxes = (box, maxSize) => {
       return;
     }
     wasSolved = false;
+    await Time.sleep(500);
     // Tora Aider holding it: a form still being filled (a JazzHR job's, whose
     // Human Check is up from the start) — its box left alone till the fields
-    // are in. Unanswered (the worker asleep): not held.
+    // are in — or switched off. Unanswered: held till the next look.
     const held = await KVStorage.get({ key: "recaptcha_hold", tab_specific: true }).catch(
       () => null,
     );
-    if (held?.value === true) return;
-    await Time.sleep(500);
+    if (held?.value !== false) return;
     openImageFrame();
   }
 
@@ -282,6 +291,7 @@ const overflowBoxes = (box, maxSize) => {
     const isVisible = await KVStorage.get({ key: "recaptcha_image_visible", tab_specific: true });
     if (isVisible.value !== true) return;
     if (isSolved() || isRateLimited() || isInvalidConfig()) return;
+    if (await isOff()) return;
 
     if (!wasIncorrect && gotSolveIncorrect()) {
       solvedUrls = [];
@@ -299,6 +309,13 @@ const overflowBoxes = (box, maxSize) => {
     if (!isReady) return;
 
     const { task, isHard, cells, backgroundUrl, urls } = await onTaskReady();
+    // Switched off meanwhile: these pictures left, and read afresh once it's on.
+    const stopped = async () => {
+      if (!(await isOff())) return false;
+      lastUrlsHash = null;
+      return true;
+    };
+    if (await stopped()) return;
 
     const imageUrls = [];
     const n = cells.length === 9 ? 3 : 4;
@@ -461,17 +478,20 @@ const overflowBoxes = (box, maxSize) => {
       if (!data[i]) continue;
       clicks++;
       if (!isCellSelected(clickableCells[i])) {
+        if (await stopped()) return;
         SimulateMouseClick(clickableCells[i]);
         await Time.sleep(settings.recaptcha_click_delay_time);
       }
     }
 
+    if (await stopped()) return;
     for (const url of urls) {
       solvedUrls.push(url);
       if (solvedUrls.length > 9) solvedUrls.shift();
     }
 
     await Time.sleep(settings.recaptcha_solve_delay_time);
+    if (await stopped()) return;
 
     if (
       (n === 3 && isHard && clicks === 0 && (await onImagesReady())) ||

@@ -7,7 +7,7 @@
  * click the page takes as a person's — src/background/turnstile.js).
  *
  * Held like the reCAPTCHA solver: an auto-bid's form still being filled
- * (JazzHR's), a manual bid's tab till its panel's solver is switched on.
+ * (JazzHR's), or wherever the solver isn't switched on (a manual bid's panel).
  * Up to 3 clicks; each then given 10 s to pass. Nothing leaves the PC.
  */
 (() => {
@@ -145,7 +145,8 @@
 
   const held = async () => {
     const reply = await ask({ type: "KV_GET", label: { key: "captcha_hold", tab_specific: true } });
-    return reply?.value === true;
+    // Unanswered: held till the next look, a second later.
+    return reply?.value !== false;
   };
 
   async function run() {
@@ -221,6 +222,7 @@
         spot: again.spot,
         visible: document.visibilityState,
       });
+      if (reply?.held === true) continue;
       clicks += 1;
       if (reply?.ok !== true) {
         void say(
