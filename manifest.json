@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Tora Hand Aider",
-  "version": "0.52.26",
+  "version": "0.52.30",
   "description": "Tora Hand in the browser: an auto-bidder run from the Tora Hand app over Supabase (auto-bids writing the resumes through ChatGPT's API, scans Jobright), or the manual bidder: jobs opened from the app, filled in or helped with.",
   "minimum_chrome_version": "116",
   "permissions": [
